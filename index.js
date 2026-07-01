@@ -1,4 +1,21 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // Fetch instance info
+  // TODO error handling and maybe make it actually async
+  const csv = await loadCSV('https://arewedecentralizedyet.online/data/fedi-mau/latest');
+
+  // Clean instance list (strip zero, empty, malformed numbers)
+  const cleaned = csv.filter((inst) => {
+    const users = Number(inst.users_total);
+    return users > 0;
+  });
+
+  cleaned.sort((a, b) => Number(b.users_total) - Number(a.users_total));
+
+  const totalUsers = cleaned.reduce((sum, inst) => sum + Number(inst.users_total), 0);
+  console.log('Total users: ' + totalUsers);
+
+  pickServers(cleaned);
+  
   document.getElementById('submit').addEventListener('click', () => {
     const hashtag = document.getElementById('hashtag').value;
     const servers = ['server1', 'server2', 'server3']
@@ -8,7 +25,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
     populatePage(hashtag, servers, divs);
   });
+
+  document.getElementById('randomize').addEventListener('click', () => {
+    pickServers(cleaned);
+  });
 });
+
+function pickServers(csv) {
+  // Masto only for selecting instances
+  const mastodon = csv.filter((inst) => inst.software === 'mastodon');
+
+  // Don't select the smallest instances, load is more likely to be a problem for them,
+  // even though this should be a pretty lightweight call
+  const eligible = mastodon.filter((inst) => Number(inst.users_total) > 10);
+
+  const SMALL_MAX = 100;     // small: 1–100 users
+  const MID_MAX   = 5000;    // mid:  101–5000 users   (adjust to taste)
+
+  const small = eligible.filter((i) => Number(i.users_total) <= SMALL_MAX);
+  const mid   = eligible.filter((i) => {
+    const u = Number(i.users_total);
+    return u > SMALL_MAX && u <= MID_MAX;
+  });
+
+  const pickRandom = (arr) =>
+    arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+
+  const randomSmall = pickRandom(small);
+  const randomMid   = pickRandom(mid);
+
+  console.log('Small:', randomSmall?.hostname, randomSmall?.users_total);
+  console.log('Mid:',   randomMid?.hostname,   randomMid?.users_total);
+
+  document.getElementById('server1').value = "mastodon.social";
+  document.getElementById('server2').value = randomMid?.hostname;
+  document.getElementById('server3').value = randomSmall?.hostname;
+
+}
 
 function reset() {
     // Make everything invisible again
@@ -32,6 +85,32 @@ function startLoading(what) {
 
 function stopLoading() {
     document.getElementById("loading").style.display = "none";
+}
+
+async function loadCSV(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const text = await response.text();
+  return parseCSV(text);
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map((h) => h.trim());
+
+  return lines.slice(1).map((line) => {
+    const values = line.split(',');
+    return Object.fromEntries(
+      headers.map((header, i) => [header, values[i]?.trim()])
+    );
+  });
+}
+
+function formatPercent(numerator, denominator) {
+  return (numerator / denominator).toLocaleString(undefined, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
 }
 
 // Wrapper so that we can disable the button and re-enable it the 
@@ -58,6 +137,9 @@ async function getHashtag(hashtag, servers, divs) {
 
   console.log("Fetching info for hashtag " + hashtag)
   console.log(divs);
+
+  var max = 0;
+  counts = [];
 
   for (let i = 0; i < servers.length; i++) {
     const server = servers[i];
@@ -86,10 +168,26 @@ async function getHashtag(hashtag, servers, divs) {
     }
 
     const total = result.history.reduce((sum, day) => sum + parseInt(day.uses, 10), 0);
+    if (total > max) {
+      max = total;
+    }
+    counts[i] = total;
+
     console.log(total);
     const span = div.querySelector('.count');  // scoped to THIS div
-    span.textContent = total;
-
+    span.textContent = Number(total).toLocaleString();
+    const a = div.querySelector('.examples');  // scoped to THIS div
+    a.href = result.url;
   }
+
+  console.log(counts);
+  for (let i = 0; i < servers.length; i++) {
+    const div = divs[i];
+    const count = counts[i];
+    const pct = div.querySelector('.pct');  // scoped to THIS div
+    console.log("c:" + count, "m:" + max);
+    pct.textContent = formatPercent(count,max);
+  }
+
   return;
 }
