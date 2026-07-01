@@ -1,3 +1,5 @@
+let activeUsersByHost = new Map();
+
 document.addEventListener('DOMContentLoaded', async () => {
   // Fetch instance info
   // TODO error handling and maybe make it actually async
@@ -5,14 +7,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Clean instance list (strip zero, empty, malformed numbers)
   const cleaned = csv.filter((inst) => {
-    const users = Number(inst.users_total);
+    const users = Number(inst.active_month);
     return users > 0;
   });
 
-  cleaned.sort((a, b) => Number(b.users_total) - Number(a.users_total));
+  cleaned.sort((a, b) => Number(b.active_month) - Number(a.active_month));
 
-  const totalUsers = cleaned.reduce((sum, inst) => sum + Number(inst.users_total), 0);
+  const totalUsers = cleaned.reduce((sum, inst) => sum + Number(inst.active_month), 0);
   console.log('Total users: ' + totalUsers);
+  
+  activeUsersByHost = new Map(
+    cleaned.map((inst) => [inst.hostname, Number(inst.active_month)])
+  );
 
   pickServers(cleaned);
   
@@ -29,6 +35,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('randomize').addEventListener('click', () => {
     pickServers(cleaned);
   });
+
+  function setActiveCount(e, div) {
+    const server = e.target.value.trim();
+    const active = activeUsersByHost.get(server);
+    div.querySelector('.users').textContent =
+      active !== undefined ? active.toLocaleString() : 'unknown';
+  }
+
+  document.getElementById('server1').addEventListener('change', (e) => {
+    setActiveCount(e,document.getElementById("results1"));
+  });
+  document.getElementById('server2').addEventListener('change', (e) => {
+    setActiveCount(e,document.getElementById("results2"));
+  });
+  document.getElementById('server3').addEventListener('change', (e) => {
+    setActiveCount(e,document.getElementById("results3"));
+  });
+
 });
 
 function pickServers(csv) {
@@ -37,14 +61,14 @@ function pickServers(csv) {
 
   // Don't select the smallest instances, load is more likely to be a problem for them,
   // even though this should be a pretty lightweight call
-  const eligible = mastodon.filter((inst) => Number(inst.users_total) > 10);
+  const eligible = mastodon.filter((inst) => Number(inst.active_month) > 10);
 
   const SMALL_MAX = 100;     // small: 1–100 users
   const MID_MAX   = 5000;    // mid:  101–5000 users   (adjust to taste)
 
-  const small = eligible.filter((i) => Number(i.users_total) <= SMALL_MAX);
+  const small = eligible.filter((i) => Number(i.active_month) <= SMALL_MAX);
   const mid   = eligible.filter((i) => {
-    const u = Number(i.users_total);
+    const u = Number(i.active_month);
     return u > SMALL_MAX && u <= MID_MAX;
   });
 
@@ -54,12 +78,15 @@ function pickServers(csv) {
   const randomSmall = pickRandom(small);
   const randomMid   = pickRandom(mid);
 
-  console.log('Small:', randomSmall?.hostname, randomSmall?.users_total);
-  console.log('Mid:',   randomMid?.hostname,   randomMid?.users_total);
+  console.log('Small:', randomSmall?.hostname, randomSmall?.active_month);
+  console.log('Mid:',   randomMid?.hostname,   randomMid?.active_month);
 
-  document.getElementById('server1').value = "mastodon.social";
+  document.getElementById('server1').value = mastodon[0].hostname;
+  document.getElementById('results1').querySelector('.users').textContent = Number(mastodon[0].active_month).toLocaleString();
   document.getElementById('server2').value = randomMid?.hostname;
+  document.getElementById('results2').querySelector('.users').textContent = Number(randomMid.active_month).toLocaleString();
   document.getElementById('server3').value = randomSmall?.hostname;
+  document.getElementById('results3').querySelector('.users').textContent = Number(randomSmall.active_month).toLocaleString();
 
 }
 

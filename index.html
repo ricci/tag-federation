@@ -51,6 +51,8 @@
         <div class="servercol" id="servercol1">
             <input type="text" id="server1" name="server1" width=50>
             <div class="serverresults" id="results1">
+              <span class="users"></span> active users
+              <br>
               <span class="count"></span> posts in 7 days
               <br>
               <span class="pct"></span> of max
@@ -61,6 +63,8 @@
         <div class="servercol" id="servercol2">
             <input type="text" id="server2" name="server2" width=50>
             <div class="serverresults" id="results2">
+              <span class="users"></span> active users
+              <br>
               <span class="count"></span> posts in 7 days
               <br>
               <span class="pct"></span> of max
@@ -71,6 +75,8 @@
         <div class="servercol" id="servercol2">
             <input type="text" id="server3" name="server3" width=50>
             <div class="serverresults" id="results3">
+              <span class="users"></span> active users
+              <br>
               <span class="count"></span> posts in 7 days
               <br>
               <span class="pct"></span> of max
@@ -89,7 +95,13 @@
             This tool works by querying the <a href="https://docs.joinmastodon.org/api/">public Mastodon APIs</a> on each server selected; thus, at this time,
             it is only expected to work with Mastodon instances (sorry).
             These requests are made without authentication, so no information about your Fediverse identity is available to these servers or this website.
-            No posts are fetched, only counts.
+            No posts are fetched, only counts, and the API endpoint contacted is low-impact.
+        </p>
+        <p>
+            Server names and (monthly) active user counts come from a <a href="https://arewedecentralizedyet.online/fetch-nodeinfo-bot.html">crawl of the fediverse</a>
+            that respects privacy signals. User counts are self-reported by the instances, and only public, non-authenticated
+            APIs are used. When randomly selecting small servers, this page avoids the smallest servers to avoid sending
+            unwanted traffic to single-user and other small servers.
         </p>
 
         <h3>Privacy</h3>
