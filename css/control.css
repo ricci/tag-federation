@@ -2,6 +2,28 @@ p {
     color: #ddd;
 }
 
+div#results{
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    max-width: 600px;       /* cap the width so there's room to center */
+    margin: 0 auto;         /* centers the block horizontally */
+}
+
+/* Stack vertically on narrow screens */
+@media (max-width: 600px) {
+    div#results {
+        flex-direction: column;
+    }
+}
+
+
+
+div.servercol {
+    flex: 1;                /* each takes an equal share */
+    padding: 1rem;
+}
+
 div#errors {
   margin-top: 10pt;
   color: #e83333;

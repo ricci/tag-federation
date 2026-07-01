@@ -41,18 +41,30 @@
 
     <div class="form" id="inputform">
       <form class="form" action="javascript:void(0);">
-        <div>
             <input type="text" id="hashtag" name="hashtag" placeholder="#hashtag" width=50>
-                <input type="button" value="Find Out!" id="submit" onclick="populatePage(document.getElementById('hashtag').value,document.getElementById('server1').value,document.getElementById('server2').value,document.getElementById('server3').value,)">
-        </div>
-            <input type="text" id="server1" name="server1" placeholder="mastodon.social" width=50>
-            <input type="text" id="server2" name="server2" placeholder="discuss.systems" width=50>
-            <input type="text" id="server3" name="server3" placeholder="types.pl" width=50>
-        <div>
-        </div>
+                <input type="button" value="Find Out!" id="submit"">
       </form>
     </div>
     <div id="results">
+        <div class="servercol" id="servercol1">
+            <input type="text" id="server1" name="server1" placeholder="mastodon.social" width=50>
+            <div class="serverresults" id="results1">
+                <span class="count"></span>
+            </div>
+        </div>
+        <div class="servercol" id="servercol2">
+            <input type="text" id="server2" name="server2" placeholder="discuss.systems" width=50>
+            <div class="serverresults" id="results2">
+                <span class="count"></span>
+            </div>
+        </div>
+        <div class="servercol" id="servercol2">
+            <input type="text" id="server3" name="server3" placeholder="types.pl" width=50>
+            <div class="serverresults" id="results3">
+                <span class="count"></span>
+            </div>
+        </div>
+    </div>
 
       <div id="you" class="resetInvis" style="display:none">
         <h2>It Starts With You</h2>

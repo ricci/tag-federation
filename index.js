@@ -1,16 +1,14 @@
-function toggleAdvanced() {
-    let e = document.getElementById('advanced')
-    if (e.style.display=='block') {
-        e.style.display='none';
-    } else {
-        e.style.display='block';
-    }
-    return 0;
-}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('submit').addEventListener('click', () => {
+    const hashtag = document.getElementById('hashtag').value;
+    const servers = ['server1', 'server2', 'server3']
+      .map((id) => document.getElementById(id).value);
+    const divs = ['results1', 'results2', 'results3']
+      .map((id) => document.getElementById(id));
 
-function populateUser() {
-    setvisible("you");
-}
+    populatePage(hashtag, servers, divs);
+  });
+});
 
 function reset() {
     // Make everything invisible again
@@ -27,261 +25,6 @@ function reset() {
     }
 }
 
-function populateInstance(instance) {
-
-    const instancelink = document.getElementById("instancelink");
-    instancelink.setAttribute("href","https://" + instance.instance.domain)
-    instancelink.textContent = instance.instance.title;
-
-    if (instance.instance.domain == "discuss.systems") {
-        document.getElementById("thumbnail").style.display="inline-block";
-        document.getElementById("thumbnail").src = "img/miso.png";
-    } else if (instance.instance.thumbnail) {
-        document.getElementById("thumbnail").style.display="inline-block";
-        document.getElementById("thumbnail").src = instance.instance.thumbnail.url;
-    }
-
-    if (instance.instance.configuration.urls.about) {
-        const aboutlink = document.getElementById("aboutlink");
-        aboutlink.setAttribute("href",instance.instance.configuration.urls.about)
-        aboutlink.textContent = "About" + (instance.rules? "/Rules" : "");
-    }
-
-    if (instance.instance.configuration.urls.privacy_policy) {
-        const privlink = document.getElementById("privlink");
-        privlink.setAttribute("href",instance.instance.configuration.urls.privacy_policy)
-        privlink.textContent = "Privacy Policy";
-    }
-
-    if (instance.instance.configuration.urls.terms_of_service) {
-        const toslink = document.getElementById("toslink");
-        toslink.setAttribute("href",instance.instance.configuration.urls.terms_of_service)
-        toslink.textContent = "Terms of Service";
-    }
-
-
-    const adminacct = document.getElementById("adminacct");
-    const adminlink = document.createElement("a");
-    adminlink.setAttribute("href",instance.instance.contact.account.url);
-    adminlink.textContent = "@" + instance.instance.contact.account.username + "@" + instance.instance.domain;
-    adminacct.replaceChildren(adminlink);
-
-    const adminemail = document.getElementById("adminemail");
-    const adminemaillink = document.createElement("a");
-    adminemaillink.setAttribute("href","mailto:" + instance.instance.contact.email);
-    adminemaillink.textContent = instance.instance.contact.email;
-    adminemail.replaceChildren(adminemaillink);
-
-    settext("mau",instance.instance.usage.users.active_month ? addCommas(instance.instance.usage.users.active_month) : "not public"); + instance.instance.domain
-    settext("weeklyposts",instance.activity? addCommas(instance.activity[1].statuses) : "not public");
-    settext("peers",instance.peers? addCommas(instance.peers.length) : "not public");
-    settext("blockedservers",instance.blocks? addCommas(instance.blocks.length) : "not public");
-
-    settext("regstatus",instance.instance.registrations.enabled? "enabled" : "disabled");
-
-    setvisible("instanceblock");
-}
-
-
-function populateFollowers(followers,instance) {
-    const fBody = document.getElementById("followersBody");
-    const fNone = document.getElementById("followersNone");
-    if (followers.length == 0) {
-      fBody.style.display = "none";
-      fNone.style.display = "block";
-    } else {
-      fBody.style.display = "flex";
-      settext("followercount",addCommas(followers.length));
-      accts = extract_accts(followers);
-      hist = instance_histogram(accts);
-
-      settext("followerservers",addCommas(hist.size));
-
-      const tbody = document.getElementById("followerbody");
-      var count = 0;
-      for (let [key, value] of hist) {
-          if (!key) {
-              key = instance;
-          }
-          let tr = document.createElement("tr");
-          let th = document.createElement("th");
-          th.textContent = key;
-          let td1 = document.createElement("td");
-          td1.textContent = addCommas(value);
-          let td2 = document.createElement("td");
-          td2.textContent = (value * 100 / followers.length).toFixed(1) + " %";
-          tr.append(th,td1,td2);
-          tbody.appendChild(tr);
-          count++;
-          if (count >= 10) break;
-      }
-    }
-    setvisible("followers");
-    return hist;
-}
-
-function populateFollowing(follows,instance) {
-    const fBody = document.getElementById("followingBody");
-    const fNone = document.getElementById("followingNone");
-    if (follows.length == 0) {
-      fBody.style.display = "none";
-      fNone.style.display = "block";
-    } else {
-      fBody.style.display = "flex";
-      settext("followcount",addCommas(follows.length));
-      accts = extract_accts(follows);
-      hist = instance_histogram(accts);
-
-      settext("followservers",addCommas(hist.size));
-
-      const tbody = document.getElementById("followbody");
-      var count = 0;
-      for (let [key, value] of hist) {
-          if (!key) {
-              key = instance;
-          }
-          let tr = document.createElement("tr");
-          let th = document.createElement("th");
-          th.textContent = key;
-          let td1 = document.createElement("td");
-          td1.textContent = addCommas(value);
-          let td2 = document.createElement("td");
-          td2.textContent = (value * 100 / follows.length).toFixed(1) + " %";
-          tr.append(th,td1,td2);
-          tbody.appendChild(tr);
-          count++;
-          if (count >= 10) break;
-      }
-    }
-    setvisible("following");
-    return hist;
-}
-
-function populateComparison(followers,followers_hist,follows,follows_hist,instance) {
-
-    const tbody = document.getElementById("comparisonfollowersbody");
-    var count = 0;
-    for (let [key, value] of followers_hist) {
-        if (!key) {
-            key = instance;
-        }
-        let tr = document.createElement("tr");
-        let th = document.createElement("th");
-        th.textContent = key;
-        let td1 = document.createElement("td");
-        td1.textContent = (value * 100 / followers.length).toFixed(1) + " %";
-        let td2 = document.createElement("td");
-        td2.textContent = (domain_percentages[key]?domain_percentages[key].Users.toFixed(3) : "--") + " %";
-        tr.append(th,td1,td2);
-        tbody.appendChild(tr);
-        count++;
-        if (count >= 10) break;
-    }
-
-    const tFbody = document.getElementById("comparisonfollowingbody");
-    var count = 0;
-    for (let [key, value] of follows_hist) {
-        if (!key) {
-            key = instance;
-        }
-        let tr = document.createElement("tr");
-        let th = document.createElement("th");
-        th.textContent = key;
-        let td1 = document.createElement("td");
-        td1.textContent = (value * 100 / follows.length).toFixed(1) + " %";
-        let td2 = document.createElement("td");
-        td2.textContent = (domain_percentages[key]?domain_percentages[key].Users.toFixed(3) : "--") + " %";
-        tr.append(th,td1,td2);
-        tFbody.appendChild(tr);
-        count++;
-        if (count >= 10) break;
-    }
-    setvisible("comparison");
-}
-
-function populateTimeline(posts, instance) {
-    const pBody = document.getElementById("timelineBody");
-    const pNone = document.getElementById("timelineNone");
-    if (posts.length == 0) {
-      pBody.style.display = "none";
-      pNone.style.display = "block";
-    } else {
-      pBody.style.display = "flex";
-      settext("timelinePostCount",addCommas(posts.length));
-      const accts = extract_accts_posts(posts);
-
-      const accountN = new Set(accts).size;
-      settext("timelineAccountCount",addCommas(accountN));
-
-      hist = instance_histogram(accts);
-
-      settext("timelineServers",addCommas(hist.size));
-
-      const tbody = document.getElementById("timelinebody");
-      var count = 0;
-      for (let [key, value] of hist) {
-          if (!key) {
-              key = instance;
-          }
-          let tr = document.createElement("tr");
-          let th = document.createElement("th");
-          th.textContent = key;
-          let td1 = document.createElement("td");
-          td1.textContent = addCommas(value);
-          let td2 = document.createElement("td");
-          td2.textContent = (value * 100 / posts.length).toFixed(1) + " %";
-          let td3 = document.createElement("td");
-          td3.textContent = (domain_percentages[key]?domain_percentages[key].Users.toFixed(3) : "--") + " %";
-          tr.append(th,td1,td2,td3);
-          tbody.appendChild(tr);
-          count++;
-          if (count >= 10) break;
-      }
-
-      const OPaccts = extract_accts_op(posts);
-      const OPhist = account_histogram(OPaccts);
-      const OPaccountN = OPhist.size;
-      settext("timelineOPCount",addCommas(OPaccountN));
-      const OPtbody = document.getElementById("timelineTopPosterBody");
-      var count = 0;
-      for (let [key, value] of OPhist) {
-          let tr = document.createElement("tr");
-          let th = document.createElement("th");
-          th.textContent = "@"+ key + (key.includes("@") ? "" : ("@" + instance) );
-          let td1 = document.createElement("td");
-          td1.textContent = addCommas(value);
-          let td2 = document.createElement("td");
-          td2.textContent = (value * 100 / posts.length).toFixed(1) + " %";
-          tr.append(th,td1,td2);
-          OPtbody.appendChild(tr);
-          count++;
-          if (count >= 10) break;
-      }
-
-      const Baccts = extract_accts_boosters(posts);
-      const Bhist = account_histogram(Baccts);
-      var BaccountN = Bhist.size;
-      settext("timelineBoosterCount",addCommas(BaccountN));
-      const Btbody = document.getElementById("timelineTopBoosterBody");
-      var count = 0;
-      for (let [key, value] of Bhist) {
-          let tr = document.createElement("tr");
-          let th = document.createElement("th");
-          th.textContent = "@"+ key + (key.includes("@") ? "" : ("@" + instance) );
-          let td1 = document.createElement("td");
-          td1.textContent = addCommas(value);
-          let td2 = document.createElement("td");
-          td2.textContent = (value * 100 / posts.length).toFixed(1) + " %";
-          tr.append(th,td1,td2);
-          Btbody.appendChild(tr);
-          count++;
-          if (count >= 10) break;
-      }
-    }
-    setvisible("timeline");
-}
-
-
 function startLoading(what) {
     document.getElementById("loadWhat").textContent = what;
     document.getElementById("loading").style.display = "block";
@@ -293,50 +36,63 @@ function stopLoading() {
 
 // Wrapper so that we can disable the button and re-enable it the 
 // main function exits for any reasons
-async function populatePage(id,token) {
+async function populatePage(hashtag, servers, divs) {
     document.getElementById("submit").disabled = true;
-    await getAccount(id,token);
+    await getHashtag(hashtag, servers, divs);
     document.getElementById("submit").disabled = false;
 }
 
-async function getAccount(id,token) {
+async function getHashtag(hashtag, servers, divs) {
   // Clear out everything in case we were displaying a previous user
   reset();
 
-  headers = {};
-  if (token) {
-        headers["Authorization"] = "Bearer " + token;
-  }
   errDiv = document.getElementById("errors");
   errDiv.style.display = "none";
   try {
-    [acct, domain] = splitUsername(id);
+    hashtag = checkHashtag(hashtag);
   } catch (error) {
     errDiv.style.display = "block";
-    errDiv.textContent = "Enter a Fediverse handle in @user@domain format"
+    errDiv.textContent = "Enter a Fediverse hashtag"
     return;
   }
 
-  // Check for webfinger to see if the actual API is somewhere else
-  startLoading("Webfinger");
-  const server = await resolveWebfingerHost(domain);
-  stopLoading();
+  console.log("Fetching info for hashtag " + hashtag)
+  console.log(divs);
 
+  for (let i = 0; i < servers.length; i++) {
+    const server = servers[i];
+    const div = divs[i];
 
-  if (token) {
-      startLoading("Authorization");
-      try {
-        const url = "https://" + server + VERIFY_ENDPOINT;
-        const response = await fetch(url, {headers});
-        if (!response.ok) { throw new Error(); }
-      } catch (error) {
-        errDiv.style.display = "block";
-        errDiv.textContent = "Check of authorization token failed";
-        return;
-      } finally {
-          stopLoading();
-      }
+    console.log("Contacting " + server);
+    // TODO: Looks like webfinger wants me to provide a username or something? Revisit later.
+    // Check for webfinger to see if the actual API is somewhere else
+    //startLoading("Webfinger");
+    //const server = await resolveWebfingerHost(domain);
+    //console.log("Actual server is " + server);
+    //stopLoading();
+    
+    startLoading("Server " + server);
+    result = "";
+    try {
+      const url = "https://" + server + TAGS_ENDPOINT + "/" + hashtag; 
+      console.log(url);
+      const response = await fetch(url);
+      result = await response.json();
+    } catch (error) {
+      errDiv.style.display = "block";
+      errDiv.textContent = "Error fetching data from server " + server + "(note: only Mastodon servers supported for now)";
+    } finally {
+      stopLoading();
+    }
+
+    const total = result.history.reduce((sum, day) => sum + parseInt(day.uses, 10), 0);
+    console.log(total);
+    const span = div.querySelector('.count');  // scoped to THIS div
+    span.textContent = total;
+
   }
+  return;
+
   startLoading("Account");
   try {
     const url = "https://" + server + SEARCH_ENDPOINT + '?type=accounts&resolve=false&limit=1&q=' + id;

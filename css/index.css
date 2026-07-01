@@ -44,48 +44,6 @@ h5 {
   color: #a7a9ab;
 }
 
-div.rating {
-  display: inline-block;
-  text-align: center;
-  width: 300px;
-}
-
-div.gage {
-  width: 270px;
-  margin: -35px 15px;
-  height: 210px;
-}
-
-div.shannon {
-  background: #ffffff0d;
-  padding-top: 10px;
-  padding-bottom: 10px;
-  margin-left: 4px;
-  margin-right: 4px;
-  border: 1px solid #ffffff1d;
-}
-
-div.shannon div.index {
-  font-size: 15pt;
-  margin-bottom: 0.2em;
-}
-
-div.shannon div.index span {
-  color: white;
-  margin-left: 10px;
-}
-
-div.shannon div.icon {
-    margin-top: 0.5em;
-    font-size: 15pt;
-}
-
-div.shannon div.icon img {
-  display: inline;
-  height: 1.5em;
-  vertical-align: middle;
-  margin-left: 10px;
-}
 
 p {
   width: 100%;
