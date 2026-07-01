@@ -71,7 +71,7 @@ async function getHashtag(hashtag, servers, divs) {
     //console.log("Actual server is " + server);
     //stopLoading();
     
-    startLoading("Server " + server);
+    startLoading("data from " + server);
     result = "";
     try {
       const url = "https://" + server + TAGS_ENDPOINT + "/" + hashtag; 
@@ -92,92 +92,4 @@ async function getHashtag(hashtag, servers, divs) {
 
   }
   return;
-
-  startLoading("Account");
-  try {
-    const url = "https://" + server + SEARCH_ENDPOINT + '?type=accounts&resolve=false&limit=1&q=' + id;
-    const response = await fetch(url, {headers});
-    const result = await response.json();
-    const account = result.accounts[0];
-    var accountId = account.id;
-  } catch (error) {
-    errDiv.style.display = "block";
-    errDiv.textContent = "Error fetching account (note: only Mastodon accounts supported for now)";
-    return;
-  } finally {
-      stopLoading();
-  }
-
-  populateUser();
-
-  const endpoints = [
-      ["instance", INSTANCE_ENDPOINT],
-      ["peers", PEERS_ENDPOINT],
-      ["activity", ACTIVITY_ENDPOINT],
-      ["rules", RULES_ENDPOINT],
-      ["blocks", BLOCKS_ENDPOINT]
-  ];
-
-  const instance = {};
-  for (const [name,endpoint] of endpoints) {
-      startLoading("Server " + name);
-      try {
-          const url = "https://" + server + endpoint;
-          const response = await fetch(url,{headers});
-          instance[name] = await response.json();
-      } catch {
-          // We let these go, because some servers reject certain endpoints
-      }
-      stopLoading();
-  }
-
-
-  populateInstance(instance);
-
-  const baseUrl = "https://" + server;
-
-  try {
-    startLoading("Followers");
-    var followers = await fetchAllFollowers({baseUrl, accountId, token});
-  } catch (error) {
-    errDiv.style.display = "block";
-    errDiv.textContent = "Can't fetch followers: " + error;
-    return;
-  } finally {
-    stopLoading();
-  }
-  const followers_hist = populateFollowers(followers,domain);
-
-  try {
-    startLoading("Follows");
-    var following = await fetchAllFollowing({baseUrl, accountId, token});
-  } catch (error) {
-    errDiv.style.display = "block";
-    errDiv.textContent = "Can't fetch following: " + error;
-    return;
-  } finally {
-    stopLoading();
-  }
-  const following_hist = populateFollowing(following,domain);
-
-  if (followers.length > 0 || following.length > 0) {
-    populateComparison(followers,followers_hist,following,following_hist,domain);
-  }
-
-  if (token) {
-    try {
-      startLoading("Timeline");
-      var posts = await fetchLastNHoursStatuses(baseUrl, token, 24);
-    } catch (error) {
-      errDiv.style.display = "block";
-      errDiv.textContent = "Can't fetch timeline: " + error;
-      return;
-    } finally {
-      stopLoading();
-    }
-    populateTimeline(posts,domain);
-  }
-
-  document.getElementById("coda").style.display = "block";
-
 }
