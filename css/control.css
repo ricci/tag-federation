@@ -17,8 +17,6 @@ div#results{
     }
 }
 
-
-
 div.servercol {
     flex: 1;                /* each takes an equal share */
     padding: 1rem;
@@ -56,23 +54,8 @@ div.loading {
     color: #fffd00;
 }
 
-span#instance {
-    font-weight: bold;
-}
-
 h2 {
     text-align: center;
-}
-
-div#instanceblock h4 {
-    display: inline;
-    margin-right: 6pt;
-    margin-left: 6pt;
-    font-size: 10pt;
-}
-
-table {
-    margin-top: 10pt;
 }
 
 p:first-child {
@@ -89,46 +72,6 @@ div.infobox {
     border: 1px solid #0005;
 }
 
-.infobox table {
-    margin-left: 0px;
-    margin-right: 0px;
-    border-collapse: collapse;
-}
-
-#inputform .infobox {
-    margin-top: 20px;
-}
-
-tbody tr:nth-child(odd) {
-  background-color: #fff1;
-}
-
-thead {
-  border-bottom: 1px solid #eee;
-  padding-bottom: 4px;
-  margin-bottom: 6px;
-}
-
-td, th {
-  padding-left: 6pt;
-  padding-right: 6pt;
-  padding-top: 2pt;
-  padding-bottom: 2pt;
-
-}
-
-#followers .infobox table {
-    display: inline-block;
-}
-
-#following .infobox table {
-    display: inline-block;
-}
-
-#timeline .infobox table {
-    display: inline-block;
-}
-
 div.infobox h3 {
     margin-top: 0px;
 }
@@ -137,14 +80,6 @@ div#about {
     margin-top: 30pt;
     color: #999;
     font-size: 0.85rem;
-}
-
-img.thumbnail {
-    height: 60px;
-}
-
-div#followersNone p, div#followingNone p {
-    color: yellow;
 }
 
 /* HTML: <div class="loader"></div> */
