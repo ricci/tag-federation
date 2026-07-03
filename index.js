@@ -420,7 +420,7 @@ async function getHashtag(hashtag, servers, divs) {
     } catch (error) {
       console.log(error);
       errDiv.style.display = "block";
-      errDiv.textContent = "Error fetching data from " + server + ", try anotherserver";
+      errDiv.textContent = "Error fetching data from " + server + ", try another server";
       // Nothing to show for this server, but keep going with the others
       counts[i] = 0;
       continue;
