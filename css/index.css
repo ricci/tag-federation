@@ -20,13 +20,13 @@
 }
 
 body {
-  background: #2c233c;
+  background: #233c3b;
   color: #e7e9eb;
   font-family: "Kade-Regular";
 }
 
 a:link, a:visited, a:hover {
-  color: #a29adf;
+  color: #76c7c4;
   text-decoration: none;
 }
 
