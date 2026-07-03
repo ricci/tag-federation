@@ -45,9 +45,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     setActiveCount(input, document.getElementById('results' + (i + 1)));
   });
 
-  // Prefill the hashtag: URL first, then the saved one, then a random one
+  // Prefill the hashtag: URL first (shown with a leading #), then saved, then random
   document.getElementById('hashtag').value =
-    fromUrl.tag || loadSavedHashtag() || randomHashtag();
+    (fromUrl.tag ? '#' + fromUrl.tag.replace(/^#+/, '') : '') || loadSavedHashtag() || randomHashtag();
 
   document.getElementById('submit').addEventListener('click', () => {
     const hashtag = document.getElementById('hashtag').value;
