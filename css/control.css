@@ -26,6 +26,7 @@ div#errors {
   margin-top: 10pt;
   color: #e83333;
   font-size: 18pt;
+  text-align: center;
 }
 
 div.form {
