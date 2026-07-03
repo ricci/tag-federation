@@ -2,8 +2,16 @@ let activeUsersByHost = new Map();
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Fetch instance info
-  // TODO error handling and maybe make it actually async
-  const csv = await loadCSV('https://arewedecentralizedyet.online/data/fedi-mau/latest');
+  // TODO maybe make it actually async
+  let csv;
+  try {
+    csv = await loadCSV('https://arewedecentralizedyet.online/data/fedi-mau/latest');
+  } catch (error) {
+    const errDiv = document.getElementById("errors");
+    errDiv.style.display = "block";
+    errDiv.textContent = "Could not load the instance list, please try again later";
+    return;
+  }
 
   // Clean instance list (strip zero, empty, malformed numbers)
   const cleaned = csv.filter((inst) => {
@@ -81,12 +89,17 @@ function pickServers(csv) {
   console.log('Small:', randomSmall?.hostname, randomSmall?.active_month);
   console.log('Mid:',   randomMid?.hostname,   randomMid?.active_month);
 
-  document.getElementById('server1').value = mastodon[0].hostname;
-  document.getElementById('results1').querySelector('.users').textContent = Number(mastodon[0].active_month).toLocaleString();
-  document.getElementById('server2').value = randomMid?.hostname;
-  document.getElementById('results2').querySelector('.users').textContent = Number(randomMid.active_month).toLocaleString();
-  document.getElementById('server3').value = randomSmall?.hostname;
-  document.getElementById('results3').querySelector('.users').textContent = Number(randomSmall.active_month).toLocaleString();
+  // Any of these picks can come up empty, so fill in what we have and
+  // fall back to 'unknown' for the user count rather than throwing
+  const setServer = (serverId, resultsId, inst) => {
+    document.getElementById(serverId).value = inst?.hostname ?? '';
+    document.getElementById(resultsId).querySelector('.users').textContent =
+      inst ? Number(inst.active_month).toLocaleString() : 'unknown';
+  };
+
+  setServer('server1', 'results1', mastodon[0]);
+  setServer('server2', 'results2', randomMid);
+  setServer('server3', 'results3', randomSmall);
 
 }
 
@@ -134,6 +147,8 @@ function parseCSV(text) {
 }
 
 function formatPercent(numerator, denominator) {
+  // Guard against no data at all (every server failed), which leaves max at 0
+  if (!denominator) return formatPercent(0, 1);
   return (numerator / denominator).toLocaleString(undefined, {
     style: 'percent',
     maximumFractionDigits: 1,
@@ -183,15 +198,28 @@ async function getHashtag(hashtag, servers, divs) {
     startLoading("data from " + server);
     result = "";
     try {
-      const url = "https://" + server + TAGS_ENDPOINT + "/" + hashtag; 
+      const url = "https://" + server + TAGS_ENDPOINT + "/" + hashtag;
       console.log(url);
       const response = await fetch(url);
+      if (!response.ok) throw new Error("HTTP " + response.status);
       result = await response.json();
     } catch (error) {
+      console.log(error);
       errDiv.style.display = "block";
-      errDiv.textContent = "Error fetching data from server " + server + "(note: only Mastodon servers supported for now)";
+      errDiv.textContent = "Error fetching data from server " + server + " (note: only Mastodon servers supported for now)";
+      // Nothing to show for this server, but keep going with the others
+      counts[i] = 0;
+      continue;
     } finally {
       stopLoading();
+    }
+
+    // A server can answer without giving us the tag history we expect
+    if (!Array.isArray(result.history)) {
+      errDiv.style.display = "block";
+      errDiv.textContent = "Server " + server + " returned unexpected data (note: only Mastodon servers supported for now)";
+      counts[i] = 0;
+      continue;
     }
 
     const total = result.history.reduce((sum, day) => sum + parseInt(day.uses, 10), 0);
