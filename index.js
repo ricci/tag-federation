@@ -168,12 +168,19 @@ function formatPercent(numerator, denominator) {
   });
 }
 
-// Wrapper so that we can disable the button and re-enable it the 
+// Wrapper so that we can disable the buttons and re-enable them when the
 // main function exits for any reasons
 async function populatePage(hashtag, servers, divs) {
-    document.getElementById("submit").disabled = true;
-    await getHashtag(hashtag, servers, divs);
-    document.getElementById("submit").disabled = false;
+    const buttons = ["submit", "randomize"];
+    const setDisabled = (state) =>
+      buttons.forEach((id) => document.getElementById(id).disabled = state);
+
+    setDisabled(true);
+    try {
+      await getHashtag(hashtag, servers, divs);
+    } finally {
+      setDisabled(false);
+    }
 }
 
 async function getHashtag(hashtag, servers, divs) {
