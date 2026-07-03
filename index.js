@@ -49,6 +49,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const active = activeUsersByHost.get(server);
     div.querySelector('.users').textContent =
       active !== undefined ? active.toLocaleString() : 'unknown';
+    // The old tag counts belong to the previous server, so hide them
+    div.querySelector('.tagdata').style.display = "none";
   }
 
   document.getElementById('server1').addEventListener('change', (e) => {
@@ -61,9 +63,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     setActiveCount(e,document.getElementById("results3"));
   });
 
+  // Editing the hashtag means the shown counts no longer apply
+  document.getElementById('hashtag').addEventListener('input', hideTagData);
+
 });
 
 function pickServers(csv) {
+  // New servers means any counts we're showing are stale
+  hideTagData();
+
   // Masto only for selecting instances
   const mastodon = csv.filter((inst) => inst.software === 'mastodon');
 
@@ -101,6 +109,11 @@ function pickServers(csv) {
   setServer('server2', 'results2', randomMid);
   setServer('server3', 'results3', randomSmall);
 
+}
+
+function hideTagData() {
+    // Hide the per-server tag counts in every column
+    document.querySelectorAll('.tagdata').forEach((d) => d.style.display = "none");
 }
 
 function reset() {
@@ -233,6 +246,7 @@ async function getHashtag(hashtag, servers, divs) {
     span.textContent = Number(total).toLocaleString();
     const a = div.querySelector('.examples');  // scoped to THIS div
     a.href = result.url;
+    div.querySelector('.tagdata').style.display = "block";  // we have data, show it
   }
 
   console.log(counts);

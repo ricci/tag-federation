@@ -19,7 +19,13 @@ div#results{
 
 div.servercol {
     flex: 1;                /* each takes an equal share */
+    min-width: 0;           /* let columns shrink instead of overflowing the cap */
     padding: 1rem;
+}
+
+div.servercol input {
+    width: 100%;            /* fill the column rather than overflow it */
+    box-sizing: border-box;
 }
 
 div#errors {
