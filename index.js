@@ -30,7 +30,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   pickServers(cleaned);
   restoreServers();
-  document.getElementById('hashtag').value = loadSavedHashtag();
+  // Prefill the saved hashtag, or pick a random one if there isn't one
+  document.getElementById('hashtag').value = loadSavedHashtag() || randomHashtag();
 
   document.getElementById('submit').addEventListener('click', () => {
     const hashtag = document.getElementById('hashtag').value;
@@ -49,7 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.getElementById('randomizeHashtag').addEventListener('click', () => {
-    const tag = RANDOM_HASHTAGS[Math.floor(Math.random() * RANDOM_HASHTAGS.length)];
+    const tag = randomHashtag();
     document.getElementById('hashtag').value = tag;
     // "New Hashtag" is a one-off random pick, so clear any saved tag rather than
     // persisting it (mirrors "New Servers"); stale counts no longer apply either
@@ -180,6 +181,10 @@ function forgetServers() {
 
 // Hashtags offered by the "New Hashtag" button
 const RANDOM_HASHTAGS = ["#caturday", "#silentSunday",  "#mosstodon", "#bloomscrolling", "#fediverse", "#mastodon", "#throwbackThursday", "#fensterFreitag", "#catsOfMastodon", "#dogsOfMastodon"];
+
+function randomHashtag() {
+    return RANDOM_HASHTAGS[Math.floor(Math.random() * RANDOM_HASHTAGS.length)];
+}
 
 // The last hashtag the user typed, remembered across visits
 const SAVED_HASHTAG_KEY = "tag-explorer.hashtag";

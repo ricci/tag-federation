@@ -40,9 +40,16 @@ div.form {
     text-align: center;
 }
 
-/* Set the "New ..." randomize buttons apart from "Find Out!" */
-input.newButton {
-    margin-left: 1.5rem;
+/* Keep the buttons together so that, if the line wraps, they all drop to
+   the next row as a group rather than breaking up between themselves */
+.buttons {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* A small gap sets the randomize buttons apart from "Find Out!" */
+#randomizeHashtag {
+    margin-left: 0.75rem;
 }
 
 div#results {
