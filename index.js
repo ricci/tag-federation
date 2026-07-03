@@ -233,6 +233,25 @@ function buildShareUrl() {
     return params.length ? base + '#' + params.join('&') : base;
 }
 
+// Hostname sanity check: dot-separated labels of letters/digits/hyphens. Keeps a
+// crafted value (from the URL, a saved value, or typing) from injecting a path or
+// scheme into the "https://" + server URL we fetch.
+function isValidHostname(host) {
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host);
+}
+
+// Only trust http(s) links from a server's JSON, so a hostile server can't slip
+// a javascript: URL into the "see examples" link.
+function safeUrl(url) {
+    try {
+        const u = new URL(url);
+        if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+    } catch (e) {
+        // not a parseable URL
+    }
+    return "#";
+}
+
 // The last hashtag the user typed, remembered across visits
 const SAVED_HASHTAG_KEY = "tag-explorer.hashtag";
 
@@ -362,8 +381,18 @@ async function getHashtag(hashtag, servers, divs) {
   counts = [];
 
   for (let i = 0; i < servers.length; i++) {
-    const server = servers[i];
+    const server = servers[i].trim();
     const div = divs[i];
+
+    // Don't fetch a value that isn't a plain hostname
+    if (!isValidHostname(server)) {
+      if (server) {
+        errDiv.style.display = "block";
+        errDiv.textContent = "That doesn't look like a valid server: " + server;
+      }
+      counts[i] = 0;
+      continue;
+    }
 
     console.log("Contacting " + server);
     // TODO: Looks like webfinger wants me to provide a username or something? Revisit later.
@@ -417,7 +446,7 @@ async function getHashtag(hashtag, servers, divs) {
     const span = div.querySelector('.count');  // scoped to THIS div
     span.textContent = Number(total).toLocaleString();
     const a = div.querySelector('.examples');  // scoped to THIS div
-    a.href = result.url;
+    a.href = safeUrl(result.url);
     div.querySelector('.tagdata').style.display = "block";  // we have data, show it
   }
 
