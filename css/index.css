@@ -71,16 +71,32 @@ p {
   color: #909296;
 }
 
-/* Collapsible intro: keep it the same width as the paragraphs so the
+/* Collapsible sections: keep them the same width as the paragraphs so the
    disclosure triangle lines up with the text column */
-details.overview {
+details.overview, details.advice {
   max-width: 440px;
   margin-left: auto;
   margin-right: auto;
 }
 
-details.overview > summary {
+details.overview > summary, details.advice > summary {
   cursor: pointer;
   color: #76c7c4;
   margin-bottom: 6pt;
+}
+
+details.advice {
+  margin-top: 8pt;
+  text-align: left;
+}
+
+details.advice h3 {
+  font-size: 1em;
+  margin-bottom: 2pt;
+  color: #e7e9eb;
+}
+
+details.advice ul {
+  margin-top: 0;
+  color: #bbbbbb;
 }
