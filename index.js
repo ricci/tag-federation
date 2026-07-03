@@ -29,7 +29,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   );
 
   pickServers(cleaned);
-  
+  restoreServers();
+  document.getElementById('hashtag').value = loadSavedHashtag();
+
   document.getElementById('submit').addEventListener('click', () => {
     const hashtag = document.getElementById('hashtag').value;
     const servers = ['server1', 'server2', 'server3']
@@ -41,11 +43,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.getElementById('randomize').addEventListener('click', () => {
+    // "New Servers" is the explicit way to opt back into random picks
+    forgetServers();
     pickServers(cleaned);
   });
 
-  function setActiveCount(e, div) {
-    const server = e.target.value.trim();
+  function setActiveCount(input, div) {
+    const server = input.value.trim();
     const active = activeUsersByHost.get(server);
     div.querySelector('.users').textContent =
       active !== undefined ? active.toLocaleString() : 'unknown';
@@ -53,18 +57,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     div.querySelector('.tagdata').style.display = "none";
   }
 
+  // Restore any server boxes the user customized on a previous visit; boxes
+  // they never touched keep the random pick that pickServers() just made
+  function restoreServers() {
+    const saved = loadSavedServers();
+    for (const id of ['server1', 'server2', 'server3']) {
+      if (saved[id] === undefined) continue;
+      const input = document.getElementById(id);
+      input.value = saved[id];
+      setActiveCount(input, document.getElementById(id.replace('server', 'results')));
+    }
+  }
+
   document.getElementById('server1').addEventListener('change', (e) => {
-    setActiveCount(e,document.getElementById("results1"));
+    setActiveCount(e.target, document.getElementById("results1"));
+    rememberServer(e.target.id, e.target.value);
   });
   document.getElementById('server2').addEventListener('change', (e) => {
-    setActiveCount(e,document.getElementById("results2"));
+    setActiveCount(e.target, document.getElementById("results2"));
+    rememberServer(e.target.id, e.target.value);
   });
   document.getElementById('server3').addEventListener('change', (e) => {
-    setActiveCount(e,document.getElementById("results3"));
+    setActiveCount(e.target, document.getElementById("results3"));
+    rememberServer(e.target.id, e.target.value);
   });
 
-  // Editing the hashtag means the shown counts no longer apply
-  document.getElementById('hashtag').addEventListener('input', hideTagData);
+  // Editing the hashtag means the shown counts no longer apply; also remember
+  // it so we can prefill it on the next visit
+  document.getElementById('hashtag').addEventListener('input', (e) => {
+    hideTagData();
+    rememberHashtag(e.target.value);
+  });
 
 });
 
@@ -114,6 +137,55 @@ function pickServers(csv) {
 function hideTagData() {
     // Hide the per-server tag counts in every column
     document.querySelectorAll('.tagdata').forEach((d) => d.style.display = "none");
+}
+
+// The user's own server choices are remembered across visits in localStorage,
+// keyed by the input's id (e.g. { server1: "mastodon.social" })
+const SAVED_SERVERS_KEY = "tag-explorer.servers";
+
+function loadSavedServers() {
+    try {
+        return JSON.parse(localStorage.getItem(SAVED_SERVERS_KEY)) || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function rememberServer(id, value) {
+    const saved = loadSavedServers();
+    saved[id] = value;
+    try {
+        localStorage.setItem(SAVED_SERVERS_KEY, JSON.stringify(saved));
+    } catch (e) {
+        // Private mode or full storage: not fatal, we just won't remember
+    }
+}
+
+function forgetServers() {
+    try {
+        localStorage.removeItem(SAVED_SERVERS_KEY);
+    } catch (e) {
+        // ignore
+    }
+}
+
+// The last hashtag the user typed, remembered across visits
+const SAVED_HASHTAG_KEY = "tag-explorer.hashtag";
+
+function loadSavedHashtag() {
+    try {
+        return localStorage.getItem(SAVED_HASHTAG_KEY) || "";
+    } catch (e) {
+        return "";
+    }
+}
+
+function rememberHashtag(value) {
+    try {
+        localStorage.setItem(SAVED_HASHTAG_KEY, value);
+    } catch (e) {
+        // Private mode or full storage: not fatal, we just won't remember
+    }
 }
 
 function reset() {
