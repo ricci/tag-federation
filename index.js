@@ -1,6 +1,11 @@
 let activeUsersByHost = new Map();
 
 document.addEventListener('DOMContentLoaded', async () => {
+  // Restore and remember whether the intro text is expanded
+  const overview = document.getElementById('overview');
+  overview.open = loadOverviewOpen();
+  overview.addEventListener('toggle', () => rememberOverviewOpen(overview.open));
+
   // Fetch instance info
   // TODO maybe make it actually async
   let csv;
@@ -210,6 +215,26 @@ function forgetHashtag() {
         localStorage.removeItem(SAVED_HASHTAG_KEY);
     } catch (e) {
         // ignore
+    }
+}
+
+// Whether the intro text is expanded, remembered across visits (defaults to open)
+const OVERVIEW_OPEN_KEY = "tag-explorer.overviewOpen";
+
+function loadOverviewOpen() {
+    try {
+        const saved = localStorage.getItem(OVERVIEW_OPEN_KEY);
+        return saved === null ? true : saved === "true";
+    } catch (e) {
+        return true;
+    }
+}
+
+function rememberOverviewOpen(open) {
+    try {
+        localStorage.setItem(OVERVIEW_OPEN_KEY, open);
+    } catch (e) {
+        // Private mode or full storage: not fatal, we just won't remember
     }
 }
 

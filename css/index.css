@@ -55,6 +55,20 @@ p {
   color: #909296;
 }
 
+/* Collapsible intro: keep it the same width as the paragraphs so the
+   disclosure triangle lines up with the text column */
+details.overview {
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+details.overview > summary {
+  cursor: pointer;
+  color: #76c7c4;
+  margin-bottom: 6pt;
+}
+
 th {
   text-align: left;
   padding-right: 10px;
