@@ -52,6 +52,14 @@ div.container {
     gap: 20px;
 }
 
+div.tagdata {
+    margin-top: 6pt;
+}
+
+span.usertext {
+    font-size: 0.8rem;
+}
+
 div.loading {
     margin-top: 10px;
     margin-bottom: 10px;
