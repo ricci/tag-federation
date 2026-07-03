@@ -298,7 +298,7 @@ async function getHashtag(hashtag, servers, divs) {
     } catch (error) {
       console.log(error);
       errDiv.style.display = "block";
-      errDiv.textContent = "Error fetching data from server " + server + " (note: only Mastodon servers supported for now)";
+      errDiv.textContent = "Error fetching data from " + server + ", try another";
       // Nothing to show for this server, but keep going with the others
       counts[i] = 0;
       continue;
@@ -309,7 +309,7 @@ async function getHashtag(hashtag, servers, divs) {
     // A server can answer without giving us the tag history we expect
     if (!Array.isArray(result.history)) {
       errDiv.style.display = "block";
-      errDiv.textContent = "Server " + server + " returned unexpected data (note: only Mastodon servers supported for now)";
+      errDiv.textContent = server + " returned unexpected data (only Mastodon servers are supported)";
       counts[i] = 0;
       continue;
     }
