@@ -2,11 +2,18 @@
 <html lang="en">
 
 <head>
-    <meta name="description" content="A tool giving Mastodon users visibility into the way hashtags federate" />
+    <meta name="description" content="See how far a Mastodon hashtag spreads: compare how many tagged posts different servers can actually see." />
     <meta charset="utf-8">
     <title>How Widely Do Hashtags Federate?</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Robert Ricci">
+
+    <!-- Link previews (Open Graph). No og:url needed: crawlers fall back to
+         the URL they fetched, so nothing here has to hardcode the domain. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="How Widely Do Hashtags Federate?">
+    <meta property="og:title" content="How Widely Do Hashtags Federate?">
+    <meta property="og:description" content="See how far a Mastodon hashtag spreads: compare how many tagged posts different servers can actually see.">
 
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/control.css">
