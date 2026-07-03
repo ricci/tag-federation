@@ -48,6 +48,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     pickServers(cleaned);
   });
 
+  document.getElementById('randomizeHashtag').addEventListener('click', () => {
+    const tag = RANDOM_HASHTAGS[Math.floor(Math.random() * RANDOM_HASHTAGS.length)];
+    document.getElementById('hashtag').value = tag;
+    // "New Hashtag" is a one-off random pick, so clear any saved tag rather than
+    // persisting it (mirrors "New Servers"); stale counts no longer apply either
+    hideTagData();
+    forgetHashtag();
+  });
+
   function setActiveCount(input, div) {
     const server = input.value.trim();
     const active = activeUsersByHost.get(server);
@@ -169,6 +178,9 @@ function forgetServers() {
     }
 }
 
+// Hashtags offered by the "New Hashtag" button
+const RANDOM_HASHTAGS = ["#caturday", "#silentSunday",  "#mosstodon", "#bloomscrolling", "#fediverse", "#mastodon", "#throwbackThursday", "#fensterFreitag", "#catsOfMastodon", "#dogsOfMastodon"];
+
 // The last hashtag the user typed, remembered across visits
 const SAVED_HASHTAG_KEY = "tag-explorer.hashtag";
 
@@ -185,6 +197,14 @@ function rememberHashtag(value) {
         localStorage.setItem(SAVED_HASHTAG_KEY, value);
     } catch (e) {
         // Private mode or full storage: not fatal, we just won't remember
+    }
+}
+
+function forgetHashtag() {
+    try {
+        localStorage.removeItem(SAVED_HASHTAG_KEY);
+    } catch (e) {
+        // ignore
     }
 }
 

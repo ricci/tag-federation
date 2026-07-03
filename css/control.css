@@ -40,6 +40,11 @@ div.form {
     text-align: center;
 }
 
+/* Set the "New ..." randomize buttons apart from "Find Out!" */
+input.newButton {
+    margin-left: 1.5rem;
+}
+
 div#results {
     text-align: center;
 }
