@@ -68,17 +68,3 @@ details.overview > summary {
   color: #76c7c4;
   margin-bottom: 6pt;
 }
-
-th {
-  text-align: left;
-  padding-right: 10px;
-}
-
-td {
-  text-align: right;
-}
-
-table {
-  margin-left: auto;
-  margin-right: auto;
-}

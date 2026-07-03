@@ -245,12 +245,6 @@ function reset() {
         console.log("resetInvis");
         resetme.item(i).style.display = "none";
     }
-    // Remove contents of table bodies
-    var tbodies = document.getElementsByClassName('resetClear');
-    for (i=0; i< tbodies.length; i++){
-        console.log("resetBody");
-        tbodies.item(i).textContent =  '';
-    }
 }
 
 function startLoading(what) {

@@ -56,14 +56,6 @@ div#results {
     text-align: center;
 }
 
-div.container {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 20px;
-}
-
 div.tagdata {
     margin-top: 6pt;
 }
@@ -91,16 +83,6 @@ p:first-child {
 
 p:last-child {
     margin-bottom: 0px;
-}
-
-div.infobox {
-    background: #0003;
-    padding: 12pt;
-    border: 1px solid #0005;
-}
-
-div.infobox h3 {
-    margin-top: 0px;
 }
 
 div#about {

@@ -1,12 +1,4 @@
 // Mastodon API endpoints
-const SEARCH_ENDPOINT = "/api/v2/search";
-const ACCOUNT_ENDPOINT = "/api/v1/accounts/";
-const INSTANCE_ENDPOINT = "/api/v2/instance";
-const PEERS_ENDPOINT = "/api/v1/instance/peers";
-const ACTIVITY_ENDPOINT = "/api/v1/instance/activity";
-const RULES_ENDPOINT = "/api/v1/instance/rules";
-const BLOCKS_ENDPOINT = "/api/v1/instance/domain_blocks";
-const VERIFY_ENDPOINT = "/api/v1/accounts/verify_credentials";
 const TAGS_ENDPOINT = "/api/v1/tags";
 
 function checkHashtag(hashtag) {
