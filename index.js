@@ -118,12 +118,13 @@ function pickServers(csv) {
   const eligible = mastodon.filter((inst) => Number(inst.active_month) > 10);
 
   const SMALL_MAX = 100;     // small: 1–100 users
-  const MID_MAX   = 5000;    // mid:  101–5000 users   (adjust to taste)
+  const MID_MIN   = 200;    
+  const MID_MAX   = 5000;    // mid:  201–5000 users   (adjust to taste)
 
   const small = eligible.filter((i) => Number(i.active_month) <= SMALL_MAX);
   const mid   = eligible.filter((i) => {
     const u = Number(i.active_month);
-    return u > SMALL_MAX && u <= MID_MAX;
+    return u > MID_MIN && u <= MID_MAX;
   });
 
   const pickRandom = (arr) =>
