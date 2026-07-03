@@ -35,8 +35,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   pickServers(cleaned);
   restoreServers();
-  // Prefill the saved hashtag, or pick a random one if there isn't one
-  document.getElementById('hashtag').value = loadSavedHashtag() || randomHashtag();
+
+  // URL fragment params override saved/random per field, but are not persisted
+  const fromUrl = parseUrlParams();
+  fromUrl.servers.forEach((host, i) => {
+    if (!host || i > 2) return;
+    const input = document.getElementById('server' + (i + 1));
+    input.value = host;
+    setActiveCount(input, document.getElementById('results' + (i + 1)));
+  });
+
+  // Prefill the hashtag: URL first, then the saved one, then a random one
+  document.getElementById('hashtag').value =
+    fromUrl.tag || loadSavedHashtag() || randomHashtag();
 
   document.getElementById('submit').addEventListener('click', () => {
     const hashtag = document.getElementById('hashtag').value;
@@ -61,6 +72,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     // persisting it (mirrors "New Servers"); stale counts no longer apply either
     hideTagData();
     forgetHashtag();
+  });
+
+  document.getElementById('copyLink').addEventListener('click', async (e) => {
+    const btn = e.target;
+    try {
+      await navigator.clipboard.writeText(buildShareUrl());
+      const original = btn.value;
+      btn.value = "Copied!";
+      setTimeout(() => { btn.value = original; }, 1500);
+    } catch (err) {
+      console.log(err);
+    }
   });
 
   function setActiveCount(input, div) {
@@ -190,6 +213,24 @@ const RANDOM_HASHTAGS = ["#caturday", "#silentSunday",  "#mosstodon", "#bloomscr
 
 function randomHashtag() {
     return RANDOM_HASHTAGS[Math.floor(Math.random() * RANDOM_HASHTAGS.length)];
+}
+
+function parseUrlParams() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const servers = (params.get('servers') || '').split(',').map((s) => s.trim());
+    return { tag: (params.get('tag') || '').trim(), servers };
+}
+
+function buildShareUrl() {
+    const tag = document.getElementById('hashtag').value.trim().replace(/^#/, '');
+    const servers = ['server1', 'server2', 'server3']
+        .map((id) => document.getElementById(id).value.trim())
+        .filter((s) => s);
+    const params = [];
+    if (tag) params.push('tag=' + tag);
+    if (servers.length) params.push('servers=' + servers.join(','));
+    const base = location.href.split('#')[0];
+    return params.length ? base + '#' + params.join('&') : base;
 }
 
 // The last hashtag the user typed, remembered across visits

@@ -56,6 +56,25 @@ div#results {
     text-align: center;
 }
 
+div.share {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10pt;
+}
+
+/* Make the <a> and <input type="button"> share controls look identical */
+.sharebtn {
+    font: inherit;
+    padding: 4px 10px;
+    border: 1px solid #76c7c4;
+    background: transparent;
+    color: #76c7c4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
 div.tagdata {
     margin-top: 6pt;
 }
