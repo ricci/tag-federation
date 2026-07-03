@@ -318,6 +318,13 @@ async function getHashtag(hashtag, servers, divs) {
       const url = "https://" + server + TAGS_ENDPOINT + "/" + hashtag;
       console.log(url);
       const response = await fetch(url);
+      if (response.status === 429) {
+        // Mastodon rate limited us; say so distinctly and skip this server
+        errDiv.style.display = "block";
+        errDiv.textContent = "Hit rate limit on " + server + ", try again later";
+        counts[i] = 0;
+        continue;
+      }
       if (!response.ok) throw new Error("HTTP " + response.status);
       result = await response.json();
     } catch (error) {
