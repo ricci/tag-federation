@@ -25,16 +25,32 @@ body {
   font-family: "Kade-Regular";
 }
 
+/* Labels that are announced to screen readers but not shown visually */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 a:link, a:visited, a:hover {
   color: #76c7c4;
   text-decoration: none;
 }
 
-h1, h3, h4, h5, div.container {
+h1, h2, h4, h5, div.container {
   text-align: center;
 }
 
-h3 {
+h2 {
+  /* Match the size h3 used to render at, so switching h3 -> h2 for correct
+     heading order doesn't change the look */
+  font-size: 1.17em;
   margin-bottom: 6pt;
   color: #e7e9eb;
 }

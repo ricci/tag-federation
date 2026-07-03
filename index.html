@@ -17,8 +17,11 @@
 
 <body>
   
-    <h1>How Widely Do Hashtags Federate?</h1>
+    <header>
+      <h1>How Widely Do Hashtags Federate?</h1>
+    </header>
 
+    <main>
     <details class="overview" id="overview" open>
       <summary>Hashtags are not globally visible</summary>
         <p>
@@ -42,6 +45,7 @@
 
     <div class="form" id="inputform">
       <form class="form" action="javascript:void(0);">
+            <label class="visually-hidden" for="hashtag">Hashtag</label>
             <input type="text" id="hashtag" name="hashtag" placeholder="#hashtag" width=50>
             <span class="buttons">
               <input type="button" value="Find Out!" id="submit">
@@ -53,6 +57,7 @@
 
     <div id="results">
         <div class="servercol" id="servercol1">
+            <label class="visually-hidden" for="server1">Server 1</label>
             <input type="text" id="server1" name="server1" width=50>
             <div class="serverresults" id="results1">
               <span class="usertext"><span class="users"></span> active users</span>
@@ -66,6 +71,7 @@
             </div>
         </div>
         <div class="servercol" id="servercol2">
+            <label class="visually-hidden" for="server2">Server 2</label>
             <input type="text" id="server2" name="server2" width=50>
             <div class="serverresults" id="results2">
               <span class="usertext"><span class="users"></span> active users</span>
@@ -79,6 +85,7 @@
             </div>
         </div>
         <div class="servercol" id="servercol3">
+            <label class="visually-hidden" for="server3">Server 3</label>
             <input type="text" id="server3" name="server3" width=50>
             <div class="serverresults" id="results3">
               <span class="usertext"><span class="users"></span> active users</span>
@@ -95,9 +102,10 @@
 
     <div class="loading" class="restInvis" id="loading">Loading <span id="loadWhat"></span> <div class="loader"></div></div>
     <div id="errors" class="resetInvis" style="display:none"></span></div>
+    </main>
 
-      <div id="about">
-        <h3>How Does This Work?</h3>
+      <footer id="about">
+        <h2>How Does This Work?</h2>
         <p>
             This tool works by querying the <a href="https://docs.joinmastodon.org/api/">public Mastodon APIs</a> on each server selected.
             No posts are fetched, only counts, and the API endpoint contacted is low-impact.
@@ -109,7 +117,7 @@
             unwanted traffic to single-user and other small servers.
         </p>
 
-        <h3>Privacy</h3>
+        <h2>Privacy</h2>
         <p>
             All work is done entirely in your browser; no information is sent
             to the operator of this website. The only servers contacted are the
@@ -122,14 +130,13 @@
             Local storage in your browser is used to remember the hashtag and servers you entered on your previous visit, and is never sent to anyone.
         </p>
                 
-        <h3>Who Made This?</h3>
+        <h2>Who Made This?</h2>
         <p>
                 Made with 🌮 by <a href="https://discuss.systems/@ricci">@ricci@discuss.systems</a> . Source on <a href="https://codeberg.org/ricci/tag-federation">Codeberg</a> and <a href="https://github.com/ricci/tag-federation"">Github</a>
         </p>
-      </div>
+      </footer>
 
       <span id="debug" style="visibility:hidden"></span>
-    </div>
 
     <script></script>
   
