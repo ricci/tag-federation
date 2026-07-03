@@ -35,6 +35,11 @@ div#errors {
   text-align: center;
 }
 
+span.warn {
+  color: #fffd00;
+  font-weight: bold;
+}
+
 div.form {
     margin-top: 20px;
     text-align: center;
