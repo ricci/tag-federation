@@ -8,12 +8,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Robert Ricci">
 
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+
     <!-- Link previews (Open Graph). No og:url needed: crawlers fall back to
-         the URL they fetched, so nothing here has to hardcode the domain. -->
+         the URL they fetched, so nothing here has to hardcode the domain.
+         og:image is relative for the same reason; Mastodon/Discord/Slack
+         resolve it against the fetched page URL. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="How Widely Do Hashtags Federate?">
     <meta property="og:title" content="How Widely Do Hashtags Federate?">
     <meta property="og:description" content="See how far a Mastodon hashtag spreads: compare how many tagged posts different servers can actually see.">
+    <meta property="og:image" content="img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A megaphone with a hashtag, on a dark teal background.">
 
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/control.css">
