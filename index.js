@@ -348,7 +348,7 @@ function formatPercent(numerator, denominator) {
 // Wrapper so that we can disable the buttons and re-enable them when the
 // main function exits for any reasons
 async function populatePage(hashtag, servers, divs) {
-    const buttons = ["submit", "randomize"];
+    const buttons = ["submit", "randomize", "randomizeHashtag"];
     const setDisabled = (state) =>
       buttons.forEach((id) => document.getElementById(id).disabled = state);
 
