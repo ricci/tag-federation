@@ -47,6 +47,12 @@ h1, h2, h4, h5, div.container {
   text-align: center;
 }
 
+/* Scale the logo with the heading text and align it to the letters */
+h1 img {
+  height: 1em;
+  vertical-align: -0.1em;
+}
+
 h2 {
   /* Match the size h3 used to render at, so switching h3 -> h2 for correct
      heading order doesn't change the look */
