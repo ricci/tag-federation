@@ -209,7 +209,7 @@ function forgetServers() {
 }
 
 // Hashtags offered by the "New Hashtag" button
-const RANDOM_HASHTAGS = ["#caturday", "#silentSunday",  "#mosstodon", "#bloomscrolling", "#fediverse", "#mastodon", "#fensterFreitag", "#catsOfMastodon", "#dogsOfMastodon"];
+const RANDOM_HASHTAGS = ["#caturday", "#silentSunday",  "#mosstodon", "#bloomscrolling", "#fediverse", "#mastodon", "#fensterFreitag", "#catsOfMastodon", "#dogsOfMastodon", "#mosstodon"];
 
 function randomHashtag() {
     return RANDOM_HASHTAGS[Math.floor(Math.random() * RANDOM_HASHTAGS.length)];
